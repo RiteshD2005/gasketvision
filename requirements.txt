@@ -1,0 +1,14 @@
+# Part 1 needs only these two
+numpy>=1.26
+opencv-python>=4.9
+# Web app (Part 2+). Phone camera needs no extra package (adb is a separate download, see README).
+# Later parts add: torch, torchvision, scikit-learn, pandas, matplotlib, pytest
+# torch>=2.2
+# torchvision>=0.17
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+# scikit-learn>=1.4
+# pandas>=2.1
+# matplotlib>=3.8
+# pytest>=8.0

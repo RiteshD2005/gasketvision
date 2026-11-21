@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GasketVision</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1c2430;--mute:#677489;--line:#dde3ec;--brand:#1f5eff;--brand-ink:#fff;
+--ok:#12805c;--okbg:#e3f6ee;--warn:#9a6700;--warnbg:#fff3d1;--bad:#b3261e;--badbg:#fde8e6;--shadow:0 1px 3px rgba(20,30,50,.08)}
+@media (prefers-color-scheme:dark){:root{--bg:#10151c;--card:#182029;--ink:#e8edf4;--mute:#94a3b8;--line:#2a3542;
+--brand:#5b8dff;--brand-ink:#0b1220;--ok:#4ade9b;--okbg:#12342a;--warn:#f5c451;--warnbg:#3a2f12;--bad:#ff8a80;--badbg:#3d1c1a;--shadow:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:18px;letter-spacing:.2px}.logo span{color:var(--brand)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;padding:8px 14px;border-radius:8px;font:inherit;color:var(--mute);cursor:pointer;font-weight:600}
+nav button.on{background:var(--brand);color:var(--brand-ink)}
+main{max-width:1180px;margin:20px auto;padding:0 20px}
+.tab{display:none}.tab.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 12px;font-size:15px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute)}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:-1px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.btn{padding:9px 16px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stage{position:relative;background:#0b0f14;border-radius:10px;min-height:260px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stage canvas,.stage video{max-width:100%;display:block}
+.stage canvas{cursor:crosshair;touch-action:none}
+.hint{color:var(--mute);font-size:13px;margin-top:8px}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:var(--line);color:var(--mute)}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--bad)}
+.msg{padding:10px 12px;border-radius:8px;margin-top:12px;font-size:14px}
+.msg.ok{background:var(--okbg);color:var(--ok)}.msg.warn{background:var(--warnbg);color:var(--warn)}.msg.bad{background:var(--badbg);color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.kpis{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.kpi{flex:1;min-width:130px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:26px}.kpi span{color:var(--mute);font-size:13px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.thumbs img{height:64px;border-radius:6px;border:1px solid var(--line)}
+.metrics{font-size:13px;color:var(--mute);margin-top:6px}
+.stage img.live{max-width:100%;display:block}
+.camline{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.check{display:flex;align-items:center;gap:6px;font-weight:400;margin:10px 0 0}.check input{width:auto}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:12px}
+.camtest img{max-width:100%;border-radius:8px;margin-top:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-bottom:4px}
+.seg button{border:0;background:var(--card);color:var(--mute);padding:7px 14px;font:inherit;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--brand);color:var(--brand-ink)}
+.spec{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:13.5px;background:var(--bg)}
+.spec b{font-size:15px}.spec .k{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12.5px;cursor:pointer;background:var(--card);color:var(--mute)}
+.chip.part{background:var(--warnbg);color:var(--warn);border-color:transparent}.chip.done{background:var(--okbg);color:var(--ok);border-color:transparent}
+.chip.sel{outline:2px solid var(--brand)}
+tr.held{opacity:.55}
+.barwrap{background:var(--bg);border-radius:6px;height:10px;overflow:hidden;margin-top:4px}
+.barfill{background:var(--brand);height:100%;transition:width .25s}
+.hero{border-radius:12px;padding:14px 16px;margin-top:10px;border:1px solid var(--line)}
+.hero.ok{background:var(--okbg);border-color:transparent}.hero.warn{background:var(--warnbg);border-color:transparent}
+.hero h3{margin:0 0 4px;font-size:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Gasket<span>Vision</span> <span style="font-weight:400;color:var(--mute);font-size:13px">&nbsp;Gasket identification &amp; counting</span></div>
+  <nav>
+    <button data-tab="demo" class="on">Identify (Demo)</button>
+    <button data-tab="collect">Collect</button>
+    <button data-tab="dataset">Dataset</button>
+    <button data-tab="types">Gasket types</button>
+    <button data-tab="camera">Camera</button>
+  </nav>
+</header>
+<main>
+
+<section id="demo" class="tab on">
+ <div class="grid">
+  <div class="card">
+    <h2>1 &middot; Inspection Camera</h2>
+    <div class="stage" id="d_stage"><span style="color:#8a96a8">Start live view, snap a phone photo, or upload an image</span></div>
+    <div class="btns">
+      <button class="btn" id="d_btnLive">Phone live view</button>
+      <button class="btn primary" id="d_btnSnap">Identify from phone <kbd>Space</kbd></button>
+      <label class="btn" style="margin:0;cursor:pointer">Upload image
+        <input type="file" id="d_file" accept="image/*" hidden></label>
+      <button class="btn" id="d_btnClearRoi" disabled>Clear ROI</button>
+    </div>
+    <div class="camline"><span id="d_modelBadge" class="pill warn">model: checking...</span><span id="d_modelInfo"></span></div>
+    <label class="check"><input type="checkbox" id="d_keepRoi" checked> Reuse ROI box across captures (fixed tripod)</label>
+    <p class="hint">Optional: drag a green box around the gasket to crop before classification. Unknown gaskets are flagged automatically for human verification.</p>
+  </div>
+
+  <div class="card">
+    <h2>2 &middot; Identification Result</h2>
+    <div id="d_out"><div class="hint">Waiting for a capture or uploaded gasket image...</div></div>
+  </div>
+ </div>
+</section>
+
+<section id="collect" class="tab">
+ <div class="grid">
+  <div class="card">
+    <h2>1 &middot; Photo</h2>
+    <div class="stage" id="stage"><span style="color:#8a96a8">No photo yet &mdash; start the camera or upload one</span></div>
+    <div class="btns">
+      <button class="btn" id="btnLive">Phone live view</button>
+      <button class="btn primary" id="btnPhoneSnap">Take photo <kbd>Space</kbd></button>
+      <button class="btn" id="btnClearRoi" disabled>Clear ROI</button>
+    </div>
+    <div class="camline"><span id="camBadge" class="pill warn">camera: ?</span><span id="camInfo"></span></div>
+    <label class="check"><input type="checkbox" id="keepRoi" checked> Keep the same ROI for the next photo (tripod does not move)</label>
+    <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Other sources (laptop webcam / file)</summary>
+      <div class="btns">
+        <button class="btn" id="btnCam">Browser camera</button>
+        <button class="btn primary" id="btnSnap" hidden>Capture frame</button>
+        <label class="btn" style="margin:0;cursor:pointer">Upload photo file
+          <input type="file" id="file" accept="image/*" hidden></label>
+      </div></details>
+    <p class="hint">Drag a rectangle around the gasket (or stack: top surface + side layers) to set the region of interest.
+    Phone at about 45&deg;, fixed on a stand, plain background, even light, whole part in frame.
+    Shortcuts: <kbd>Space</kbd> take photo &middot; <kbd>Enter</kbd> save.</p>
+  </div>
+
+  <div class="card">
+    <h2>2 &middot; Label</h2>
+    <div class="seg" id="modeSeg"><button data-m="single">Single gasket</button><button data-m="stack">Stack</button></div>
+    <label for="category">Gasket (active in current phase)</label>
+    <select id="category"></select>
+    <div class="spec" id="specCard"></div>
+    <div class="row">
+      <div id="countBox"><label for="count">True count (physically counted)</label><input id="count" type="number" min="1" max="500" step="1"></div>
+      <div><label for="session">Session ID <span style="font-weight:400;color:var(--mute)">(one per sitting)</span></label><input id="session"></div>
+    </div>
+    <label for="stack" id="stackLbl">Stack ID</label>
+    <div class="row"><input id="stack"><button class="btn" id="btnNew" style="flex:0 0 auto">New stack</button></div>
+    <div id="progBox"><label>This session: photos per active gasket <span style="font-weight:400;color:var(--mute)">(click to select)</span></label>
+      <div class="chips" id="chips"></div></div>
+    <label for="notes">Notes (optional)</label>
+    <input id="notes" placeholder="e.g. tight stack, glare on left">
+    <div class="btns"><button class="btn primary" id="btnSave" disabled>Save photo</button></div>
+    <div id="result"></div>
+    <div class="thumbs" id="thumbs"></div>
+    <p class="hint" id="hintSingle">Single gasket: photograph <b>PA4, RU2, SI3</b> 12+ times per session and the other active gaskets 8+ times
+    (turn, move, flip). Change the Session ID when light, background or day changes.</p>
+    <p class="hint" id="hintStack">Take several photos of the same stack (small shifts of angle/light): keep the Stack ID and
+    count, press <b>Save</b> each time. For a different stack press <b>New stack</b>.</p>
+  </div>
+ </div>
+</section>
+
+<section id="dataset" class="tab">
+  <div class="kpis" id="kpis"></div>
+  <div class="card"><h2>Coverage by gasket type</h2><table id="covTable"></table></div>
+  <div id="warnings"></div>
+</section>
+
+<section id="camera" class="tab">
+ <div class="grid">
+  <div class="card"><h2>Phone camera settings</h2>
+    <label for="c_mode">How is the phone connected?</label>
+    <select id="c_mode">
+      <option value="ipwebcam">Android + "IP Webcam" app over USB (recommended: full-resolution photos)</option>
+      <option value="device">Phone as USB webcam (DroidCam / Iriun / Camo - Android or iPhone)</option>
+      <option value="demo">DEMO - synthetic images, for trying the app only</option>
+    </select>
+    <div id="c_ip">
+      <label for="c_url">Phone address (after USB forwarding)</label><input id="c_url">
+      <label for="c_path">Photo endpoint</label>
+      <select id="c_path"><option value="auto">auto (photoaf &rarr; photo &rarr; shot)</option>
+        <option value="/photoaf.jpg">/photoaf.jpg - autofocus + full-res photo</option>
+        <option value="/photo.jpg">/photo.jpg - full-res photo</option>
+        <option value="/shot.jpg">/shot.jpg - video frame (fast, lower res)</option></select>
+    </div>
+    <div id="c_dev">
+      <div class="row"><div><label for="c_idx">Device index</label><input id="c_idx" type="number" min="0" max="20"></div>
+        <div><label for="c_w">Width</label><input id="c_w" type="number"></div>
+        <div><label for="c_h">Height</label><input id="c_h" type="number"></div></div>
+    </div>
+    <div class="btns">
+      <button class="btn primary" id="btnCamSave">Save &amp; connect phone over USB</button>
+      <button class="btn" id="btnCamDevs">Find USB webcam devices</button>
+    </div>
+    <div id="camMsg"></div>
+  </div>
+  <div class="card camtest"><h2>Test photo</h2>
+    <div id="camTest" class="hint">Press <b>Save &amp; connect</b>. A full-resolution test photo appears here.</div>
+  </div>
+ </div>
+</section>
+
+<section id="types" class="tab">
+ <div class="grid">
+  <div class="card"><h2>Gasket catalogue</h2><table id="specTable"></table>
+    <div class="btns"><button class="btn" id="btnReload">Reload catalogue/gaskets.csv</button></div>
+    <p class="hint">Click a row to edit it. <span class="pill">ON HOLD</span> = paused until Phase 2 (proper lighting).</p></div>
+  <div class="card"><h2>Add / update a gasket</h2>
+    <div class="row"><div><label>Code (no spaces)</label><input id="s_cat" placeholder="e.g. SS4"></div>
+      <div><label>Part no.</label><input id="s_pn"></div></div>
+    <div class="row"><div><label>Material</label><input id="s_mat" placeholder="Stainless Steel / Paper ..."></div>
+      <div><label>Customer</label><input id="s_cust"></div></div>
+    <label>Description</label><input id="s_desc">
+    <div class="row"><div><label>Thickness (mm)</label><input id="s_th" type="number" step="0.01"></div>
+      <div><label>Thickness tolerance &plusmn; (mm)</label><input id="s_tol" type="number" step="0.01"></div></div>
+    <div class="row"><div><label>Outer &#8960; (mm, optional)</label><input id="s_od" type="number" step="0.1"></div>
+      <div><label>Inner &#8960; (mm, optional)</label><input id="s_id" type="number" step="0.1"></div>
+      <div><label>Std pack qty</label><input id="s_q" type="number" step="1"></div></div>
+    <label>Notes</label><input id="s_notes">
+    <label class="check"><input type="checkbox" id="s_ver"> Needs verification (part no./material uncertain)</label>
+    <div class="btns"><button class="btn primary" id="btnSpec">Save gasket</button></div>
+    <div id="specMsg"></div>
+  </div>
+ </div>
+</section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const S = {blob:null, name:"photo.jpg", w:0, h:0, roi:null, scale:1, bmp:null, stream:null, drag:null, saved:[]};
+const D = {blob:null, name:"demo.jpg", w:0, h:0, roi:null, lastRoi:null, scale:1, bmp:null, cv:null, drag:null, live:false};
+
+// ---- tabs
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.id === b.dataset.tab));
+  if (b.dataset.tab === "demo") loadModelStatus();
+  if (b.dataset.tab === "dataset") loadDataset();
+  if (b.dataset.tab === "types") loadSpecs();
+  if (b.dataset.tab === "camera") loadCam();
+  if (b.dataset.tab !== "collect") stopLive();
+  if (b.dataset.tab !== "demo") stopDemoLive();
+});
+async function api(url, opts){
+  const r = await fetch(url, opts);
+  let j = null; try { j = await r.json(); } catch(e){}
+  if (!r.ok) throw new Error((j && j.detail) ? (Array.isArray(j.detail) ? j.detail.map(d=>d.msg).join("; ") : j.detail) : ("HTTP " + r.status));
+  return j;
+}
+function msg(el, kind, html){ $(el).innerHTML = `<div class="msg ${kind}">${html}</div>`; }
+
+// ---- DEMO TAB (Part 3)
+async function loadModelStatus(){
+  try {
+    const m = await api("/api/model/status");
+    if (!m.ready){
+      $("d_modelBadge").className = "pill bad";
+      $("d_modelBadge").textContent = "model: not trained";
+      $("d_modelInfo").textContent = m.message;
+    } else {
+      $("d_modelBadge").className = "pill ok";
+      $("d_modelBadge").textContent = `model: ${m.model_version} (${m.device})`;
+      const acc = m.metrics && m.metrics.test_closed_set_acc != null ? `Test acc ${(m.metrics.test_closed_set_acc*100).toFixed(1)}%` : "";
+      const rej = m.metrics && m.metrics.test_unknown_reject_rate != null ? ` · Unknown reject ${(m.metrics.test_unknown_reject_rate*100).toFixed(1)}%` : "";
+      $("d_modelInfo").textContent = `Classes: ${m.classes.join(", ")} · Thr ${(m.conf_threshold*100).toFixed(0)}% · ${acc}${rej}`;
+    }
+  } catch(e){ $("d_modelBadge").className = "pill bad"; $("d_modelBadge").textContent = "model: error"; }
+}
+function stopDemoLive(){ D.live = false; $("d_btnLive").textContent = "Phone live view"; }
+function startDemoLive(){
+  stopLive();
+  D.live = true; $("d_btnLive").textContent = "Stop live view";
+  const img = new Image(); img.className = "live"; $("d_stage").innerHTML = ""; $("d_stage").appendChild(img);
+  const tick = () => { if (D.live) img.src = "/api/camera/preview.jpg?t=" + Date.now(); };
+  img.onload = () => setTimeout(tick, 90);
+  img.onerror = async () => { if (!D.live) return; stopDemoLive();
+    const r = await fetch("/api/camera/preview.jpg");
+    $("d_out").innerHTML = `<div class="msg bad">Phone camera: ${esc(await camError(r))} &rarr; check the <b>Camera</b> tab.</div>`; };
+  tick();
+}
+$("d_btnLive").onclick = () => D.live ? stopDemoLive() : startDemoLive();
+function redrawDemo(){
+  if (!D.cv || !D.bmp) return;
+  const g = D.cv.getContext("2d"); g.drawImage(D.bmp, 0, 0, D.cv.width, D.cv.height);
+  const r = D.drag || (D.roi && D.roi.map(v => v * D.scale));
+  if (r){ g.lineWidth = 2; g.strokeStyle = "#35e08a"; g.fillStyle = "rgba(53,224,138,.12)";
+    g.fillRect(r[0], r[1], r[2], r[3]); g.strokeRect(r[0], r[1], r[2], r[3]); }
+}
+function bindDemoRoi(cv){
+  const pos = e => { const b = cv.getBoundingClientRect(); return [(e.clientX-b.left)*cv.width/b.width, (e.clientY-b.top)*cv.height/b.height]; };
+  let start = null;
+  cv.onpointerdown = e => { start = pos(e); cv.setPointerCapture(e.pointerId); };
+  cv.onpointermove = e => { if (!start) return; const p = pos(e);
+    D.drag = [Math.min(start[0],p[0]), Math.min(start[1],p[1]), Math.abs(p[0]-start[0]), Math.abs(p[1]-start[1])]; redrawDemo(); };
+  cv.onpointerup = async () => {
+    if (D.drag && D.drag[2] > 10 && D.drag[3] > 10){
+      D.roi = D.drag.map(v => Math.round(v / D.scale)); D.lastRoi = D.roi.slice();
+      $("d_btnClearRoi").disabled = false;
+      D.drag = null; start = null; redrawDemo();
+      if (D.blob) await runDemoPredict();
+      return;
+    }
+    D.drag = null; start = null; redrawDemo();
+  };
+}
+$("d_btnClearRoi").onclick = async () => {
+  D.roi = null; D.lastRoi = null; $("d_btnClearRoi").disabled = true; redrawDemo();
+  if (D.blob) await runDemoPredict();
+};
+async function loadDemoBlob(blob, name){
+  D.blob = blob; D.name = name || "demo.jpg"; D.roi = null;
+  D.bmp = await createImageBitmap(blob); D.w = D.bmp.width; D.h = D.bmp.height;
+  const L = D.lastRoi;
+  if ($("d_keepRoi").checked && L && L[0] + L[2] <= D.w && L[1] + L[3] <= D.h) D.roi = L.slice();
+  $("d_btnClearRoi").disabled = !D.roi;
+  const cv = document.createElement("canvas");
+  D.scale = Math.min(1, 720 / D.w); cv.width = Math.round(D.w * D.scale); cv.height = Math.round(D.h * D.scale);
+  $("d_stage").innerHTML = ""; $("d_stage").appendChild(cv); D.cv = cv; redrawDemo(); bindDemoRoi(cv);
+  await runDemoPredict();
+}
+async function runDemoPredict(){
+  if (!D.blob) return;
+  $("d_out").innerHTML = '<div class="msg warn">Running MobileNetV2 inference...</div>';
+  try {
+    const fd = new FormData();
+    fd.append("file", D.blob, D.name);
+    fd.append("roi", D.roi ? JSON.stringify(D.roi) : "");
+    fd.append("log_result", "true");
+    const r = await api("/api/predict", {method:"POST", body: fd});
+    const sp = r.spec;
+    const bars = r.probabilities.map(p =>
+      `<div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:13px"><b>${esc(p.category)}</b><span>${(p.prob*100).toFixed(1)}%</span></div>
+       <div class="barwrap"><div class="barfill" style="width:${(p.prob*100).toFixed(1)}%"></div></div></div>`
+    ).join("");
+
+    const specHtml = sp ? `<div class="spec" style="margin-top:12px">
+      <div><span class="k">Part No.:</span> <b>${esc(sp.part_no || "—")}</b></div>
+      <div><span class="k">Material:</span> ${esc(sp.material || "—")} &nbsp;&middot;&nbsp; <span class="k">Customer:</span> ${esc(sp.customer || "—")}</div>
+      <div><span class="k">Thickness:</span> ${sp.thickness_mm} mm${sp.thickness_tol_mm != null ? " &plusmn; " + sp.thickness_tol_mm : ""}</div>
+      ${sp.description ? `<div><span class="k">Description:</span> ${esc(sp.description)}</div>` : ""}
+      ${sp.notes ? `<div><span class="k">Notes:</span> ${esc(sp.notes)}</div>` : ""}
+    </div>` : "";
+
+    const verifyHtml = r.result_id ? `<div class="btns" id="d_verBox" style="margin-top:12px">
+      <button class="btn primary" onclick="verifyDemo(${r.result_id}, '${esc(r.pred_category)}')">Confirm (${esc(r.pred_category)})</button>
+      <button class="btn" onclick="verifyDemo(${r.result_id}, 'PA4')">Mark PA4</button>
+      <button class="btn" onclick="verifyDemo(${r.result_id}, 'RU2')">Mark RU2</button>
+      <button class="btn" onclick="verifyDemo(${r.result_id}, 'SI3')">Mark SI3</button>
+      <button class="btn" onclick="verifyDemo(${r.result_id}, 'UNKNOWN')">Mark Unknown</button>
+    </div>` : "";
+
+    $("d_out").innerHTML = `
+      <div class="hero ${r.recognized ? "ok" : "warn"}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <span class="pill ${r.recognized ? "ok" : "warn"}">${r.recognized ? "RECOGNISED" : "HUMAN CHECK REQUIRED"}</span>
+          <span style="font-size:12.5px;color:var(--mute)">${r.latency_ms} ms &middot; ${esc(r.model_version)}</span>
+        </div>
+        <h3 style="margin-top:8px">${esc(r.display_label)}${r.recognized && sp && sp.part_no ? " &mdash; " + esc(sp.part_no) : ""}</h3>
+        <div style="font-size:13.5px">Top confidence: <b>${(r.confidence*100).toFixed(1)}%</b> (threshold ${(r.conf_threshold*100).toFixed(0)}%)</div>
+        ${r.flag_reason ? `<div style="font-size:13px;margin-top:4px">${esc(r.flag_reason)}</div>` : ""}
+      </div>
+      ${specHtml}
+      <div style="margin-top:14px"><label style="margin:0">Class probabilities</label>${bars}</div>
+      ${verifyHtml}`;
+  } catch(e){
+    $("d_out").innerHTML = `<div class="msg bad">${esc(e.message)}</div>`;
+  }
+}
+async function verifyDemo(resultId, finalCat){
+  try {
+    await api(`/api/results/${resultId}/verify`, {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({final_category: finalCat})
+    });
+    const box = $("d_verBox");
+    if (box) box.innerHTML = `<span class="pill ok">Verified as ${esc(finalCat)} (saved to database)</span>`;
+  } catch(e){ alert(e.message); }
+}
+async function demoSnap(){
+  const b = $("d_btnSnap"); if (b.disabled) return; b.disabled = true; b.textContent = "Capturing...";
+  try {
+    const r = await fetch("/api/camera/snapshot", {method:"POST"});
+    if (!r.ok) throw new Error(await camError(r));
+    const blob = await r.blob(); stopDemoLive();
+    await loadDemoBlob(blob, "phone_demo.jpg");
+  } catch(e){
+    $("d_out").innerHTML = `<div class="msg bad">Phone camera: ${esc(e.message)} &rarr; check the <b>Camera</b> tab.</div>`;
+  }
+  b.disabled = false; b.innerHTML = "Identify from phone <kbd>Space</kbd>";
+}
+$("d_btnSnap").onclick = demoSnap;
+$("d_file").onchange = e => { stopDemoLive(); const f = e.target.files[0]; if (f) loadDemoBlob(f, f.name); e.target.value = ""; };
+
+// ---- gasket types
+let specs = [];
+const num = v => v === "" || v == null ? null : +v;
+const mm = v => v == null ? "&ndash;" : v;
+async function loadSpecs(){
+  specs = await api("/api/specs");
+  const activeSpecs = specs.filter(s => s.active !== 0);
+  const cur = $("category").value;
+  let g = "", html = "";
+  for (const s of activeSpecs){
+    if (s.material !== g){ if (g) html += "</optgroup>"; g = s.material; html += `<optgroup label="${esc(g)}">`; }
+    html += `<option value="${esc(s.category)}">${esc(s.category)} — ${esc(s.part_no || s.description)} · ${s.thickness_mm} mm${s.needs_verify ? " (verify)" : ""}</option>`;
+  }
+  $("category").innerHTML = html + (g ? "</optgroup>" : "");
+  if (cur && activeSpecs.some(s => s.category === cur)) $("category").value = cur;
+  showSpec();
+  $("specTable").innerHTML = "<tr><th>Code</th><th>Part no.</th><th>Material</th><th>Customer</th><th>Thick.</th><th>Status</th><th>Photos</th></tr>" +
+    specs.map(s => `<tr data-c="${esc(s.category)}" class="${s.active === 0 ? "held" : ""}" style="cursor:pointer"><td><b>${esc(s.category)}</b></td><td>${esc(s.part_no || "")} ${s.needs_verify ? '<span class="pill warn">VERIFY</span>' : ""}</td><td>${esc(s.material)}</td><td>${esc(s.customer || "")}</td><td>${s.thickness_mm}</td><td>${s.active === 0 ? '<span class="pill">ON HOLD</span>' : '<span class="pill ok">Active</span>'}</td><td>${s.n_photos}</td></tr>`).join("");
+  document.querySelectorAll("#specTable tr[data-c]").forEach(tr => tr.onclick = () => fillSpecForm(specs.find(x => x.category === tr.dataset.c)));
+}
+function fillSpecForm(s){
+  $("s_cat").value = s.category; $("s_pn").value = s.part_no || ""; $("s_mat").value = s.material || "";
+  $("s_cust").value = s.customer || ""; $("s_desc").value = s.description || ""; $("s_th").value = s.thickness_mm ?? "";
+  $("s_tol").value = s.thickness_tol_mm ?? ""; $("s_od").value = s.outer_diam_mm ?? ""; $("s_id").value = s.inner_diam_mm ?? "";
+  $("s_q").value = s.reference_qty ?? ""; $("s_notes").value = s.notes || ""; $("s_ver").checked = !!s.needs_verify;
+}
+function showSpec(){
+  const s = specs.find(x => x.category === $("category").value);
+  $("specCard").innerHTML = !s ? "No active gasket types &mdash; check the Gasket types tab." :
+    `<b>${esc(s.category)}</b> &nbsp;${esc(s.part_no || "")} ${s.needs_verify ? '<span class="pill warn">VERIFY part</span>' : ""}<br>
+     <span class="k">Material</span> ${esc(s.material)} &nbsp;&middot;&nbsp; <span class="k">Customer</span> ${esc(s.customer || "&ndash;")}
+     &nbsp;&middot;&nbsp; <span class="k">Thickness</span> ${s.thickness_mm} mm${s.thickness_tol_mm != null ? " &plusmn; " + s.thickness_tol_mm : ""}
+     ${s.notes ? `<br><span class="k">Note:</span> ${esc(s.notes)}` : ""}`;
+}
+$("btnSpec").onclick = async () => {
+  try {
+    await api("/api/specs", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({
+      category:$("s_cat").value.trim(), description:$("s_desc").value, material:$("s_mat").value,
+      part_no:$("s_pn").value, customer:$("s_cust").value, notes:$("s_notes").value, needs_verify:$("s_ver").checked,
+      outer_diam_mm:num($("s_od").value), inner_diam_mm:num($("s_id").value), thickness_mm:num($("s_th").value),
+      thickness_tol_mm:num($("s_tol").value), reference_qty:num($("s_q").value)})});
+    msg("specMsg","ok","Saved."); loadSpecs();
+  } catch(e){ msg("specMsg","bad",esc(e.message)); }
+};
+$("btnReload").onclick = async () => {
+  try { const r = await api("/api/specs/reload_catalogue", {method:"POST"});
+    msg("specMsg","ok",`Loaded ${r.loaded} gaskets from the CSV.` + (r.dropped.length ? ` Removed unused: ${esc(r.dropped.join(", "))}.` : ""));
+    loadSpecs(); } catch(e){ msg("specMsg","bad",esc(e.message)); }
+};
+
+// ---- stack id / session
+let MODE = store.get("gv_mode", "single");
+function setMode(m){
+  MODE = m; store.set("gv_mode", m);
+  document.querySelectorAll("#modeSeg button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
+  const single = m === "single";
+  $("countBox").hidden = single; if (single) $("count").value = 1;
+  $("stackLbl").innerHTML = single ? 'Sample ID <span style="font-weight:400;color:var(--mute)">(your one physical piece of this gasket)</span>'
+                                   : 'Stack ID <span style="font-weight:400;color:var(--mute)">(one per physical stack)</span>';
+  $("btnNew").textContent = single ? "New sample" : "New stack";
+  $("progBox").hidden = !single; $("hintSingle").hidden = !single; $("hintStack").hidden = single;
+  suggestStack();
+}
+document.querySelectorAll("#modeSeg button").forEach(b => b.onclick = () => setMode(b.dataset.m));
+async function suggestStack(fresh){
+  const cat = $("category").value; if (!cat) return;
+  const single = MODE === "single" && !fresh;
+  $("stack").value = (await api(`/api/next_stack_id?category=${encodeURIComponent(cat)}&single=${single}`)).stack_id;
+  S.saved = []; $("thumbs").innerHTML = ""; $("result").innerHTML = "";
+}
+async function loadProgress(){
+  if (MODE !== "single" || !$("session").value.trim()) return;
+  const rows = await api("/api/session_progress?session_id=" + encodeURIComponent($("session").value.trim()));
+  const goal = r => r.is_target ? 12 : 8;
+  const done = rows.filter(r => r.n >= goal(r)).length;
+  $("chips").innerHTML = rows.map(r => `<span class="chip ${r.n >= goal(r) ? "done" : r.n ? "part" : ""} ${r.category === $("category").value ? "sel" : ""}"
+    data-c="${esc(r.category)}" title="${esc(r.part_no || "")} (goal: ${goal(r)})">${esc(r.category)} ${r.n}/${goal(r)}</span>`).join("") +
+    `<span class="hint" style="margin:0 0 0 6px">${done}/${rows.length} done</span>`;
+  document.querySelectorAll("#chips .chip").forEach(ch => ch.onclick = () => { $("category").value = ch.dataset.c; onCategory(); });
+}
+async function onCategory(){ showSpec(); await suggestStack(); loadProgress(); }
+$("btnNew").onclick = () => { if (MODE !== "single") $("count").value = ""; suggestStack(true); };
+$("category").onchange = onCategory;
+$("session").value = store.get("gv_session", "S-" + new Date().toISOString().slice(0,10).replace(/-/g,""));
+$("session").onchange = () => { store.set("gv_session", $("session").value); loadProgress(); };
+
+// ---- photo handling (Collect tab)
+function updateSave(){ $("btnSave").disabled = !S.blob; $("btnClearRoi").disabled = !S.roi; }
+async function loadBlob(blob, name){
+  S.blob = blob; S.name = name || "photo.jpg"; S.roi = null;
+  S.bmp = await createImageBitmap(blob); S.w = S.bmp.width; S.h = S.bmp.height;
+  const L = S.lastRoi;
+  if ($("keepRoi").checked && L && L[0] + L[2] <= S.w && L[1] + L[3] <= S.h) S.roi = L.slice();
+  const cv = document.createElement("canvas"); cv.id = "cv";
+  S.scale = Math.min(1, 720 / S.w); cv.width = Math.round(S.w * S.scale); cv.height = Math.round(S.h * S.scale);
+  $("stage").innerHTML = ""; $("stage").appendChild(cv); S.cv = cv; redraw(); bindRoi(cv); updateSave();
+}
+function redraw(){
+  const g = S.cv.getContext("2d"); g.drawImage(S.bmp, 0, 0, S.cv.width, S.cv.height);
+  const r = S.drag || (S.roi && S.roi.map(v => v * S.scale));
+  if (r){ g.lineWidth = 2; g.strokeStyle = "#35e08a"; g.fillStyle = "rgba(53,224,138,.12)";
+    g.fillRect(r[0], r[1], r[2], r[3]); g.strokeRect(r[0], r[1], r[2], r[3]); }
+}
+function bindRoi(cv){
+  const pos = e => { const b = cv.getBoundingClientRect(); return [(e.clientX-b.left)*cv.width/b.width, (e.clientY-b.top)*cv.height/b.height]; };
+  let start = null;
+  cv.onpointerdown = e => { start = pos(e); cv.setPointerCapture(e.pointerId); };
+  cv.onpointermove = e => { if (!start) return; const p = pos(e);
+    S.drag = [Math.min(start[0],p[0]), Math.min(start[1],p[1]), Math.abs(p[0]-start[0]), Math.abs(p[1]-start[1])]; redraw(); };
+  cv.onpointerup = () => { if (S.drag && S.drag[2] > 10 && S.drag[3] > 10) { S.roi = S.drag.map(v => Math.round(v / S.scale)); S.lastRoi = S.roi.slice(); } S.drag = null; start = null; redraw(); updateSave(); };
+}
+$("btnClearRoi").onclick = () => { S.roi = null; S.lastRoi = null; redraw(); updateSave(); };
+$("file").onchange = e => { stopLive(); S.fromDemo = false; const f = e.target.files[0]; if (f) loadBlob(f, f.name); e.target.value = ""; };
+
+// ---- phone camera
+const CAM = {s:null, live:false};
+const MODE_TXT = {ipwebcam:"phone (IP Webcam, USB)", device:"phone as USB webcam", demo:"DEMO (synthetic)"};
+async function camSettings(){ CAM.s = await api("/api/camera/settings");
+  $("camBadge").className = "pill " + (CAM.s.mode === "demo" ? "bad" : "ok");
+  $("camBadge").textContent = "camera: " + MODE_TXT[CAM.s.mode];
+  $("camInfo").textContent = CAM.s.mode === "demo" ? "Do not label real data in demo mode" : "";
+  return CAM.s; }
+async function camError(r){ let d = "HTTP " + r.status; try { d = (await r.json()).detail || d; } catch(e){} return d; }
+function stopLive(){ CAM.live = false; $("btnLive").textContent = "Phone live view"; }
+function startLive(){
+  stopDemoLive();
+  if (S.stream){ S.stream.getTracks().forEach(t => t.stop()); S.stream = null; $("btnSnap").hidden = true; }
+  CAM.live = true; $("btnLive").textContent = "Stop live view";
+  const img = new Image(); img.className = "live"; $("stage").innerHTML = ""; $("stage").appendChild(img);
+  const tick = () => { if (CAM.live) img.src = "/api/camera/preview.jpg?t=" + Date.now(); };
+  img.onload = () => setTimeout(tick, 80);
+  img.onerror = async () => { if (!CAM.live) return; stopLive();
+    const r = await fetch("/api/camera/preview.jpg");
+    msg("result", "bad", "Phone camera: " + esc(await camError(r)) + " &rarr; open the <b>Camera</b> tab."); };
+  tick();
+}
+$("btnLive").onclick = () => CAM.live ? stopLive() : startLive();
+async function phoneSnap(){
+  const b0 = $("btnPhoneSnap"); if (b0.disabled) return; b0.disabled = true; b0.textContent = "Taking photo...";
+  try {
+    const r = await fetch("/api/camera/snapshot", {method:"POST"});
+    if (!r.ok) throw new Error(await camError(r));
+    const blob = await r.blob(); stopLive(); S.fromDemo = CAM.s && CAM.s.mode === "demo";
+    await loadBlob(blob, "phone.jpg");
+    $("result").innerHTML = `<div class="msg ${S.fromDemo ? "bad" : "ok"}">Photo ${S.w}&times;${S.h} px` +
+      (S.fromDemo ? " &mdash; DEMO image, saving is blocked." : ". Check the ROI, then Save (Enter).") + "</div>";
+  } catch(e){ msg("result", "bad", "Phone camera: " + esc(e.message) + " &rarr; open the <b>Camera</b> tab."); }
+  b0.disabled = false; b0.innerHTML = "Take photo <kbd>Space</kbd>";
+}
+$("btnPhoneSnap").onclick = phoneSnap;
+document.addEventListener("keydown", e => {
+  if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if ($("demo").classList.contains("on") && e.code === "Space"){ e.preventDefault(); demoSnap(); return; }
+  if (!$("collect").classList.contains("on")) return;
+  if (e.code === "Space"){ e.preventDefault(); phoneSnap(); }
+  if (e.code === "Enter" && S.blob && !$("btnSave").disabled){ e.preventDefault(); $("btnSave").click(); }
+});
+
+// ---- camera tab
+function camFormVis(){ const m = $("c_mode").value; $("c_ip").hidden = m !== "ipwebcam"; $("c_dev").hidden = m !== "device"; }
+$("c_mode").onchange = camFormVis;
+async function loadCam(){ const s = await camSettings();
+  $("c_mode").value = s.mode; $("c_url").value = s.url; $("c_path").value = s.photo_path;
+  $("c_idx").value = s.device_index; $("c_w").value = s.width; $("c_h").value = s.height; camFormVis(); }
+$("btnCamSave").onclick = async () => {
+  const b = $("btnCamSave"); b.disabled = true; msg("camMsg", "warn", "Connecting and taking a test photo...");
+  try {
+    await api("/api/camera/settings", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({
+      mode:$("c_mode").value, url:$("c_url").value, photo_path:$("c_path").value,
+      device_index:+$("c_idx").value, width:+$("c_w").value, height:+$("c_h").value})});
+    await camSettings();
+    const r = await api("/api/camera/connect", {method:"POST"});
+    msg("camMsg", r.ok ? "ok" : "bad", esc(r.message));
+    if (r.ok){ const t = await fetch("/api/camera/snapshot", {method:"POST"});
+      if (t.ok) $("camTest").innerHTML = `<img src="${URL.createObjectURL(await t.blob())}" alt="test photo">`; }
+  } catch(e){ msg("camMsg", "bad", esc(e.message)); }
+  b.disabled = false;
+};
+$("btnCamDevs").onclick = async () => {
+  msg("camMsg", "warn", "Probing device indices 0-5 (takes a few seconds)...");
+  try { const d = await api("/api/camera/devices");
+    msg("camMsg", d.length ? "ok" : "bad", d.length ? "Found: " + d.map(x => `index <b>${x.index}</b> (${x.width}&times;${x.height})`).join(", ") +
+      ". Index 0 is usually the laptop's own camera &mdash; pick the phone's index." : "No camera devices found.");
+  } catch(e){ msg("camMsg", "bad", esc(e.message)); }
+};
+
+$("btnCam").onclick = async () => {
+  stopLive(); S.fromDemo = false;
+  try {
+    S.stream = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1920}, height:{ideal:1080}, facingMode:"environment"}});
+    const v = document.createElement("video"); v.autoplay = true; v.playsInline = true; v.srcObject = S.stream; S.video = v;
+    $("stage").innerHTML = ""; $("stage").appendChild(v); $("btnSnap").hidden = false;
+  } catch(e){ msg("result","bad","Camera unavailable: " + esc(e.message) + ". Use <b>Upload / take photo</b> instead."); }
+};
+$("btnSnap").onclick = () => {
+  const v = S.video, c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
+  c.getContext("2d").drawImage(v, 0, 0);
+  S.stream.getTracks().forEach(t => t.stop()); $("btnSnap").hidden = true;
+  c.toBlob(b => loadBlob(b, "webcam.jpg"), "image/jpeg", 0.95);
+};
+
+// ---- save (Collect tab)
+async function save(force){
+  const fd = new FormData();
+  fd.append("file", S.blob, S.name); fd.append("category", $("category").value);
+  fd.append("true_count", $("count").value); fd.append("stack_id", $("stack").value.trim());
+  fd.append("session_id", $("session").value.trim()); fd.append("notes", $("notes").value);
+  fd.append("roi", S.roi ? JSON.stringify(S.roi) : ""); fd.append("force", force ? "true" : "false");
+  $("btnSave").disabled = true;
+  try {
+    const r = await api("/api/capture", {method:"POST", body: fd});
+    const m = r.quality.metrics;
+    const metrics = `<div class="metrics">sharpness ${m.sharpness} &middot; brightness ${m.brightness} &middot; contrast ${m.contrast} &middot; clipped ${(m.clipped_frac*100).toFixed(1)}%</div>`;
+    if (!r.saved){
+      $("result").innerHTML = `<div class="msg warn"><b>Not saved &mdash; image quality problem:</b><ul style="margin:6px 0 0 18px;padding:0">${r.quality.reasons.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${metrics}
+        <div class="btns"><button class="btn" id="btnForce">Save anyway</button></div></div>`;
+      $("btnForce").onclick = () => save(true);
+    } else {
+      msg("result", r.forced ? "warn" : "ok", `Saved image #${r.image_id} &middot; ${r.images_in_stack} photo(s) for stack <b>${esc(r.stack_id)}</b>` + (r.forced ? " (forced despite quality warning)" : "") + metrics);
+      const t = document.createElement("img"); t.src = "/api/images/" + r.image_id + "/file"; $("thumbs").appendChild(t);
+      loadProgress();
+      if (S.roi) S.lastRoi = S.roi.slice();
+      S.blob = null; S.roi = null; $("stage").innerHTML = '<span style="color:#8a96a8">Saved. Take the next photo of this stack, or press New stack.</span>';
+      if (CAM.s && CAM.s.mode !== "demo") startLive();
+    }
+  } catch(e){ msg("result","bad",esc(e.message)); }
+  updateSave();
+}
+$("btnSave").onclick = () => {
+  if (S.fromDemo) return msg("result","bad","This is a DEMO (synthetic) image &mdash; switch the Camera tab to your phone before labelling real data.");
+  if (!$("count").value) return msg("result","bad","Enter the true count first.");
+  save(false);
+};
+
+// ---- dataset
+function roleBadge(r){
+  if (r === "hold") return '<span class="pill">On hold</span>';
+  if (r === "unknown") return '<span class="pill warn">Unknown</span>';
+  return '<span class="pill ok">Target</span>';
+}
+async function loadDataset(){
+  const d = await api("/api/dataset/summary");
+  $("kpis").innerHTML = `<div class="kpi"><b>${d.totals.stacks}</b><span>physical stacks</span></div>
+    <div class="kpi"><b>${d.totals.images}</b><span>photos</span></div>
+    <div class="kpi"><b>${d.categories.length}</b><span>gasket types collected</span></div>`;
+  $("covTable").innerHTML = "<tr><th>Type</th><th>Role</th><th>Mode</th><th>Samples/stacks</th><th>Photos</th><th>Sessions</th><th>Split (photos)</th><th>Stack sizes</th></tr>" +
+    (d.categories.map(c => `<tr class="${c.role === "hold" ? "held" : ""}"><td><b>${esc(c.category)}</b></td><td>${roleBadge(c.role)}</td><td>${c.mode}</td><td>${c.stacks}</td><td>${c.images}</td><td>${c.sessions}</td><td>${Object.entries(c.splits).map(([k,v])=>`${esc(k)} ${v}`).join(" &middot; ")}</td><td>${Object.entries(c.count_histogram).map(([k,v])=>`${esc(k)}&times;${v}`).join(" &nbsp; ")}</td></tr>`).join("") || "<tr><td colspan=8>No real data yet.</td></tr>");
+  $("warnings").innerHTML = d.warnings.map(w => `<div class="msg warn">${esc(w)}</div>`).join("");
+}
+
+(async () => { try { await loadModelStatus(); await loadSpecs(); setMode(MODE); await camSettings(); loadProgress(); } catch(e){ msg("result","bad",esc(e.message)); } updateSave(); })();
+</script>
+</body>
+</html>
