@@ -3,5 +3,5 @@ __pycache__/
 *.pyc
 data/
 reports/
-models/
 tools/
+# models/ intentionally omitted so the trained model is published
