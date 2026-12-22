@@ -5,3 +5,10 @@ data/
 reports/
 tools/
 # models/ intentionally omitted so the trained model is published
+
+# Local test output and duplicate/archive files
+.pytest_cache/
+*.zip
+fix.txt
+photos.txt
+catalogue/backupgaskets.csv

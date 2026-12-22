@@ -15,7 +15,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torchvision import models, transforms
 
-from . import config, db
+from gasketvision import config, db
 
 MODEL_PATH = config.ROOT / "models" / "identifier_v1.pt"
 IMG_SIZE = 224

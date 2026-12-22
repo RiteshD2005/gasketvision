@@ -1,4 +1,4 @@
-"""FastAPI app: data collection, phone camera, and live gasket identification demo.
+"""FastAPI app: data collection, phone camera, and live gasket identification + stack counting.
 
 Run:  python scripts/run_server.py      then open http://127.0.0.1:8000
 """
@@ -10,13 +10,15 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 
-from . import __version__, camera, config, db, identifier, services
+from . import __version__, camera, config, counter, db, identifier, services
 
 
 @asynccontextmanager
 async def lifespan(_app):
     config.ensure_dirs()
     db.init_db()
+    with db.session() as c:
+        counter.ensure_results_columns(c)
     yield
     camera.reset()          # release the USB webcam on shutdown
 
@@ -82,10 +84,12 @@ def reload_catalogue():
         raise HTTPException(422, str(e))
 
 
-# ---------- live identification demo (Part 3) ----------
+# ---------- live identification + stack counting (Parts 3 & 4) ----------
 @app.get("/api/model/status")
 def get_model_status():
-    return identifier.model_status()
+    id_stat = identifier.model_status()
+    cnt_stat = counter.counter_status()
+    return {**id_stat, "counter": cnt_stat}
 
 
 @app.post("/api/predict")
@@ -100,20 +104,26 @@ async def predict_image(
     try:
         parsed_roi = identifier.parse_roi(roi)
         with db.session() as c:
-            res = identifier.predict_bytes(data, roi=parsed_roi, conn=c)
+            counter.ensure_results_columns(c)
+            res = counter.inspect_bytes(data, roi=parsed_roi, conn=c)
             if log_result:
+                reasons = [x for x in (res.get("flag_reason"), res.get("count_flag_reason")) if x]
+                combined_flag = "; ".join(reasons) if reasons else None
                 cur = c.execute(
                     """INSERT INTO results
                        (image_path, category_source, pred_category, category_conf,
-                        flag_reason, needs_review, status, latency_ms, model_version, created_at)
-                       VALUES (?, 'auto', ?, ?, ?, ?, 'auto_estimated', ?, ?, ?)""",
+                        pred_count, count_conf, flag_reason, needs_review, status,
+                        latency_ms, model_version, created_at)
+                       VALUES (?, 'auto', ?, ?, ?, ?, ?, ?, 'auto_estimated', ?, ?, ?)""",
                     (
                         file.filename or "demo_upload.jpg",
                         res["pred_category"],
                         res["confidence"],
-                        res["flag_reason"],
+                        res["pred_count"],
+                        res["count_confidence"],
+                        combined_flag,
                         res["needs_review"],
-                        res["latency_ms"],
+                        res["total_latency_ms"],
                         res["model_version"],
                         db.now(),
                     ),
@@ -127,23 +137,29 @@ async def predict_image(
 
 
 class VerifyIn(BaseModel):
-    final_category: str
+    final_category: Optional[str] = None
+    final_count: Optional[int] = None
 
 
 @app.post("/api/results/{result_id}/verify")
 def verify_result(result_id: int, body: VerifyIn):
-    cat = (body.final_category or "").strip().upper()
     with db.session() as c:
-        row = c.execute("SELECT result_id FROM results WHERE result_id=?", (result_id,)).fetchone()
+        counter.ensure_results_columns(c)
+        row = c.execute(
+            "SELECT result_id, pred_category, pred_count FROM results WHERE result_id=?",
+            (result_id,),
+        ).fetchone()
         if not row:
             raise HTTPException(404, "Result not found")
+        cat = (body.final_category or row["pred_category"] or "").strip().upper()
+        cnt = body.final_count if body.final_count is not None else row["pred_count"]
         c.execute(
             """UPDATE results
-               SET final_category = ?, status = 'manually_verified', needs_review = 0
+               SET final_category = ?, final_count = ?, status = 'manually_verified', needs_review = 0
                WHERE result_id = ?""",
-            (cat, result_id),
+            (cat, cnt, result_id),
         )
-    return {"ok": True, "result_id": result_id, "final_category": cat}
+    return {"ok": True, "result_id": result_id, "final_category": cat, "final_count": cnt}
 
 
 # ---------- data collection ----------

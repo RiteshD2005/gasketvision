@@ -5,16 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GasketVision</title>
 <style>
-:root{--bg:#f4f6f9;--card:#fff;--ink:#1c2430;--mute:#677489;--line:#dde3ec;--brand:#1f5eff;--brand-ink:#fff;
---ok:#12805c;--okbg:#e3f6ee;--warn:#9a6700;--warnbg:#fff3d1;--bad:#b3261e;--badbg:#fde8e6;--shadow:0 1px 3px rgba(20,30,50,.08)}
-@media (prefers-color-scheme:dark){:root{--bg:#10151c;--card:#182029;--ink:#e8edf4;--mute:#94a3b8;--line:#2a3542;
---brand:#5b8dff;--brand-ink:#0b1220;--ok:#4ade9b;--okbg:#12342a;--warn:#f5c451;--warnbg:#3a2f12;--bad:#ff8a80;--badbg:#3d1c1a;--shadow:none}}
+:root{--bg:#f5f7f9;--card:#ffffff;--ink:#1b2430;--mute:#5f6c7b;--line:#d8e0e8;--brand:#0b7a85;--brand-hover:#09636c;--brand-ink:#ffffff;
+--ok:#12805c;--okbg:#e3f6ee;--warn:#9a6700;--warnbg:#fff3d1;--bad:#b3261e;--badbg:#fde8e6;--shadow:0 1px 3px rgba(20,30,50,.07)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;accent-color:var(--brand)}
 header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
 .logo{font-weight:700;font-size:18px;letter-spacing:.2px}.logo span{color:var(--brand)}
 nav{display:flex;gap:4px;flex-wrap:wrap}
 nav button{background:none;border:0;padding:8px 14px;border-radius:8px;font:inherit;color:var(--mute);cursor:pointer;font-weight:600}
+nav button:hover{color:var(--ink);background:var(--bg)}
 nav button.on{background:var(--brand);color:var(--brand-ink)}
 main{max-width:1180px;margin:20px auto;padding:0 20px}
 .tab{display:none}.tab.on{display:block}
@@ -27,14 +26,16 @@ input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);b
 input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:-1px}
 .row{display:flex;gap:10px}.row>*{flex:1}
 .btn{padding:9px 16px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover:not(:disabled){background:var(--bg)}
 .btn.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.btn.primary:hover:not(:disabled){background:var(--brand-hover);border-color:var(--brand-hover)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.stage{position:relative;background:#0b0f14;border-radius:10px;min-height:260px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stage{position:relative;background:#0f1720;border-radius:10px;min-height:260px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .stage canvas,.stage video{max-width:100%;display:block}
 .stage canvas{cursor:crosshair;touch-action:none}
 .hint{color:var(--mute);font-size:13px;margin-top:8px}
-.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:var(--line);color:var(--mute)}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;background:var(--line);color:var(--mute)}
 .pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--bad)}
 .msg{padding:10px 12px;border-radius:8px;margin-top:12px;font-size:14px}
 .msg.ok{background:var(--okbg);color:var(--ok)}.msg.warn{background:var(--warnbg);color:var(--warn)}.msg.bad{background:var(--badbg);color:var(--bad)}
@@ -42,14 +43,15 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
 th{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
 .kpis{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px}
-.kpi{flex:1;min-width:130px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi{flex:1;min-width:130px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
 .kpi b{display:block;font-size:26px}.kpi span{color:var(--mute);font-size:13px}
 .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.thumbs img{height:64px;border-radius:6px;border:1px solid var(--line)}
 .metrics{font-size:13px;color:var(--mute);margin-top:6px}
 .stage img.live{max-width:100%;display:block}
 .camline{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--mute);flex-wrap:wrap}
 .check{display:flex;align-items:center;gap:6px;font-weight:400;margin:10px 0 0}.check input{width:auto}
-kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:12px}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:12px;background:rgba(255,255,255,.15)}
+.btn:not(.primary) kbd{background:var(--bg)}
 .camtest img{max-width:100%;border-radius:8px;margin-top:10px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-bottom:4px}
 .seg button{border:0;background:var(--card);color:var(--mute);padding:7px 14px;font:inherit;font-weight:600;cursor:pointer}
@@ -61,18 +63,19 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
 .chip.part{background:var(--warnbg);color:var(--warn);border-color:transparent}.chip.done{background:var(--okbg);color:var(--ok);border-color:transparent}
 .chip.sel{outline:2px solid var(--brand)}
 tr.held{opacity:.55}
-.barwrap{background:var(--bg);border-radius:6px;height:10px;overflow:hidden;margin-top:4px}
+.barwrap{background:var(--bg);border-radius:6px;height:10px;overflow:hidden;margin-top:4px;border:1px solid var(--line)}
 .barfill{background:var(--brand);height:100%;transition:width .25s}
 .hero{border-radius:12px;padding:14px 16px;margin-top:10px;border:1px solid var(--line)}
 .hero.ok{background:var(--okbg);border-color:transparent}.hero.warn{background:var(--warnbg);border-color:transparent}
 .hero h3{margin:0 0 4px;font-size:20px}
+.countbox{margin-top:10px;padding-top:10px;border-top:1px solid rgba(18,128,92,.22);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 </style>
 </head>
 <body>
 <header>
   <div class="logo">Gasket<span>Vision</span> <span style="font-weight:400;color:var(--mute);font-size:13px">&nbsp;Gasket identification &amp; counting</span></div>
   <nav>
-    <button data-tab="demo" class="on">Identify (Demo)</button>
+    <button data-tab="demo" class="on">Identify &amp; Count</button>
     <button data-tab="collect">Collect</button>
     <button data-tab="dataset">Dataset</button>
     <button data-tab="types">Gasket types</button>
@@ -88,18 +91,22 @@ tr.held{opacity:.55}
     <div class="stage" id="d_stage"><span style="color:#8a96a8">Start live view, snap a phone photo, or upload an image</span></div>
     <div class="btns">
       <button class="btn" id="d_btnLive">Phone live view</button>
-      <button class="btn primary" id="d_btnSnap">Identify from phone <kbd>Space</kbd></button>
+      <button class="btn primary" id="d_btnSnap">Identify &amp; Count <kbd>Space</kbd></button>
       <label class="btn" style="margin:0;cursor:pointer">Upload image
         <input type="file" id="d_file" accept="image/*" hidden></label>
       <button class="btn" id="d_btnClearRoi" disabled>Clear ROI</button>
     </div>
-    <div class="camline"><span id="d_modelBadge" class="pill warn">model: checking...</span><span id="d_modelInfo"></span></div>
+    <div class="camline">
+      <span id="d_modelBadge" class="pill warn">identifier: checking...</span>
+      <span id="d_cntBadge" class="pill warn">counter: checking...</span>
+    </div>
+    <div class="metrics" id="d_modelInfo"></div>
     <label class="check"><input type="checkbox" id="d_keepRoi" checked> Reuse ROI box across captures (fixed tripod)</label>
-    <p class="hint">Optional: drag a green box around the gasket to crop before classification. Unknown gaskets are flagged automatically for human verification.</p>
+    <p class="hint">Frame both the top surface and front thickness edge in the green ROI box. Stage 1 identifies PA4/RU2/SI3; Stage 2 counts 1 vs. 2 stacked gaskets.</p>
   </div>
 
   <div class="card">
-    <h2>2 &middot; Identification Result</h2>
+    <h2>2 &middot; Identification &amp; Stack Count</h2>
     <div id="d_out"><div class="hint">Waiting for a capture or uploaded gasket image...</div></div>
   </div>
  </div>
@@ -242,27 +249,48 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
 async function api(url, opts){
   const r = await fetch(url, opts);
   let j = null; try { j = await r.json(); } catch(e){}
-  if (!r.ok) throw new Error((j && j.detail) ? (Array.isArray(j.detail) ? j.detail.map(d=>d.msg).join("; ") : j.detail) : ("HTTP " + r.status));
+  if (!r.ok){
+    const det = j && j.detail ? (Array.isArray(j.detail) ? j.detail.map(d => d.msg).join("; ") : j.detail) : ("HTTP " + r.status);
+    throw new Error(det);
+  }
   return j;
 }
 function msg(el, kind, html){ $(el).innerHTML = `<div class="msg ${kind}">${html}</div>`; }
 
-// ---- DEMO TAB (Part 3)
+// ---- DEMO TAB (Identify + 1-vs-2 Count)
 async function loadModelStatus(){
   try {
     const m = await api("/api/model/status");
+    const infoParts = [];
     if (!m.ready){
       $("d_modelBadge").className = "pill bad";
-      $("d_modelBadge").textContent = "model: not trained";
-      $("d_modelInfo").textContent = m.message;
+      $("d_modelBadge").textContent = "identifier: not trained";
+      infoParts.push(m.message);
     } else {
       $("d_modelBadge").className = "pill ok";
-      $("d_modelBadge").textContent = `model: ${m.model_version} (${m.device})`;
-      const acc = m.metrics && m.metrics.test_closed_set_acc != null ? `Test acc ${(m.metrics.test_closed_set_acc*100).toFixed(1)}%` : "";
-      const rej = m.metrics && m.metrics.test_unknown_reject_rate != null ? ` · Unknown reject ${(m.metrics.test_unknown_reject_rate*100).toFixed(1)}%` : "";
-      $("d_modelInfo").textContent = `Classes: ${m.classes.join(", ")} · Thr ${(m.conf_threshold*100).toFixed(0)}% · ${acc}${rej}`;
+      $("d_modelBadge").textContent = `identifier: ${m.model_version} (${m.device})`;
+      const acc = m.metrics && m.metrics.test_closed_set_acc != null ? "ID test " + (m.metrics.test_closed_set_acc * 100).toFixed(1) + "%" : "";
+      const rej = m.metrics && m.metrics.test_unknown_reject_rate != null ? " · Unk reject " + (m.metrics.test_unknown_reject_rate * 100).toFixed(1) + "%" : "";
+      infoParts.push(acc + rej);
     }
-  } catch(e){ $("d_modelBadge").className = "pill bad"; $("d_modelBadge").textContent = "model: error"; }
+    const c = m.counter;
+    const cntReady = Boolean(c && c.ready);
+    if (!cntReady){
+      $("d_cntBadge").className = "pill warn";
+      $("d_cntBadge").textContent = "counter: not trained";
+      if (c && c.message) infoParts.push(c.message);
+    } else {
+      $("d_cntBadge").className = "pill ok";
+      $("d_cntBadge").textContent = `counter: ${c.model_version}`;
+      const cacc = c.metrics && c.metrics.oof_all_sessions_acc != null ? "Count CV " + (c.metrics.oof_all_sessions_acc * 100).toFixed(1) + "%" : "";
+      const ctst = c.metrics && c.metrics.test_closed_set_acc != null ? " · Test " + (c.metrics.test_closed_set_acc * 100).toFixed(1) + "%" : "";
+      infoParts.push(cacc + ctst);
+    }
+    $("d_modelInfo").textContent = infoParts.filter(Boolean).join(" | ");
+  } catch(e){
+    $("d_modelBadge").className = "pill bad";
+    $("d_modelBadge").textContent = "models: error";
+  }
 }
 function stopDemoLive(){ D.live = false; $("d_btnLive").textContent = "Phone live view"; }
 function startDemoLive(){
@@ -278,9 +306,9 @@ function startDemoLive(){
 }
 $("d_btnLive").onclick = () => D.live ? stopDemoLive() : startDemoLive();
 function redrawDemo(){
-  if (!D.cv || !D.bmp) return;
+  if (!D.cv ? true : !D.bmp) return;
   const g = D.cv.getContext("2d"); g.drawImage(D.bmp, 0, 0, D.cv.width, D.cv.height);
-  const r = D.drag || (D.roi && D.roi.map(v => v * D.scale));
+  const r = D.drag ? D.drag : (D.roi ? D.roi.map(v => v * D.scale) : null);
   if (r){ g.lineWidth = 2; g.strokeStyle = "#35e08a"; g.fillStyle = "rgba(53,224,138,.12)";
     g.fillRect(r[0], r[1], r[2], r[3]); g.strokeRect(r[0], r[1], r[2], r[3]); }
 }
@@ -306,7 +334,7 @@ $("d_btnClearRoi").onclick = async () => {
   if (D.blob) await runDemoPredict();
 };
 async function loadDemoBlob(blob, name){
-  D.blob = blob; D.name = name || "demo.jpg"; D.roi = null;
+  D.blob = blob; D.name = name ?? "demo.jpg"; D.roi = null;
   D.bmp = await createImageBitmap(blob); D.w = D.bmp.width; D.h = D.bmp.height;
   const L = D.lastRoi;
   if ($("d_keepRoi").checked && L && L[0] + L[2] <= D.w && L[1] + L[3] <= D.h) D.roi = L.slice();
@@ -318,7 +346,7 @@ async function loadDemoBlob(blob, name){
 }
 async function runDemoPredict(){
   if (!D.blob) return;
-  $("d_out").innerHTML = '<div class="msg warn">Running MobileNetV2 inference...</div>';
+  $("d_out").innerHTML = '<div class="msg warn">Running Identify + Stack Count inference...</div>';
   try {
     const fd = new FormData();
     fd.append("file", D.blob, D.name);
@@ -326,52 +354,74 @@ async function runDemoPredict(){
     fd.append("log_result", "true");
     const r = await api("/api/predict", {method:"POST", body: fd});
     const sp = r.spec;
-    const bars = r.probabilities.map(p =>
-      `<div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:13px"><b>${esc(p.category)}</b><span>${(p.prob*100).toFixed(1)}%</span></div>
+
+    const idBars = r.probabilities.map(p =>
+      `<div style="margin-top:6px"><div style="display:flex;justify-content:space-between;font-size:13px"><b>${esc(p.category)}</b><span>${(p.prob*100).toFixed(1)}%</span></div>
        <div class="barwrap"><div class="barfill" style="width:${(p.prob*100).toFixed(1)}%"></div></div></div>`
     ).join("");
 
+    const cntList = r.count_probabilities ?? [];
+    const cntBars = cntList.map(p =>
+      `<div style="margin-top:6px"><div style="display:flex;justify-content:space-between;font-size:13px"><b>${p.count === 1 ? "1 gasket (single)" : p.count + " gaskets stacked"}</b><span>${(p.prob*100).toFixed(1)}%</span></div>
+       <div class="barwrap"><div class="barfill" style="width:${(p.prob*100).toFixed(1)}%"></div></div></div>`
+    ).join("");
+
+    const cntThrPct = (r.count_threshold * 100).toFixed(0);
+    const cntConfPct = (r.count_confidence * 100).toFixed(1);
+    const countSection = r.recognized ? `
+      <div class="countbox">
+        <div>
+          <span style="font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute);font-weight:700">Stack Count</span>
+          <div style="font-size:19px;font-weight:700;margin-top:2px">${esc(r.count_display)}</div>
+          <div style="font-size:13px">Count confidence: <b>${cntConfPct}%</b> (threshold ${cntThrPct}%)</div>
+          ${r.count_flag_reason ? `<div style="font-size:12.5px;margin-top:2px">${esc(r.count_flag_reason)}</div>` : ""}
+        </div>
+        <span class="pill ${r.count_recognized ? "ok" : "warn"}">${r.count_recognized ? ("COUNT: " + r.pred_count) : "CHECK COUNT"}</span>
+      </div>` : "";
+
     const specHtml = sp ? `<div class="spec" style="margin-top:12px">
-      <div><span class="k">Part No.:</span> <b>${esc(sp.part_no || "—")}</b></div>
-      <div><span class="k">Material:</span> ${esc(sp.material || "—")} &nbsp;&middot;&nbsp; <span class="k">Customer:</span> ${esc(sp.customer || "—")}</div>
+      <div><span class="k">Part No.:</span> <b>${esc(sp.part_no ?? "—")}</b></div>
+      <div><span class="k">Material:</span> ${esc(sp.material ?? "—")} &nbsp;&middot;&nbsp; <span class="k">Customer:</span> ${esc(sp.customer ?? "—")}</div>
       <div><span class="k">Thickness:</span> ${sp.thickness_mm} mm${sp.thickness_tol_mm != null ? " &plusmn; " + sp.thickness_tol_mm : ""}</div>
       ${sp.description ? `<div><span class="k">Description:</span> ${esc(sp.description)}</div>` : ""}
-      ${sp.notes ? `<div><span class="k">Notes:</span> ${esc(sp.notes)}</div>` : ""}
     </div>` : "";
 
+    const allOk = r.recognized && (!r.counter_ready ? true : r.count_recognized);
+    const candCat = esc(r.top_candidate ?? r.pred_category);
     const verifyHtml = r.result_id ? `<div class="btns" id="d_verBox" style="margin-top:12px">
-      <button class="btn primary" onclick="verifyDemo(${r.result_id}, '${esc(r.pred_category)}')">Confirm (${esc(r.pred_category)})</button>
-      <button class="btn" onclick="verifyDemo(${r.result_id}, 'PA4')">Mark PA4</button>
-      <button class="btn" onclick="verifyDemo(${r.result_id}, 'RU2')">Mark RU2</button>
-      <button class="btn" onclick="verifyDemo(${r.result_id}, 'SI3')">Mark SI3</button>
-      <button class="btn" onclick="verifyDemo(${r.result_id}, 'UNKNOWN')">Mark Unknown</button>
+      <button class="btn primary" onclick="verifyDemo(${r.result_id}, '${esc(r.pred_category)}', ${r.pred_count ?? 'null'})">Confirm (${esc(r.pred_category)}${r.pred_count ? ' · x' + r.pred_count : ''})</button>
+      <button class="btn" onclick="verifyDemo(${r.result_id}, '${candCat}', 1)">Mark x1</button>
+      <button class="btn" onclick="verifyDemo(${r.result_id}, '${candCat}', 2)">Mark x2</button>
+      <button class="btn" onclick="verifyDemo(${r.result_id}, 'UNKNOWN', null)">Mark Unknown</button>
     </div>` : "";
 
     $("d_out").innerHTML = `
-      <div class="hero ${r.recognized ? "ok" : "warn"}">
+      <div class="hero ${allOk ? "ok" : "warn"}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
           <span class="pill ${r.recognized ? "ok" : "warn"}">${r.recognized ? "RECOGNISED" : "HUMAN CHECK REQUIRED"}</span>
-          <span style="font-size:12.5px;color:var(--mute)">${r.latency_ms} ms &middot; ${esc(r.model_version)}</span>
+          <span style="font-size:12.5px;color:var(--mute)">${r.total_latency_ms ?? r.latency_ms} ms total</span>
         </div>
         <h3 style="margin-top:8px">${esc(r.display_label)}${r.recognized && sp && sp.part_no ? " &mdash; " + esc(sp.part_no) : ""}</h3>
-        <div style="font-size:13.5px">Top confidence: <b>${(r.confidence*100).toFixed(1)}%</b> (threshold ${(r.conf_threshold*100).toFixed(0)}%)</div>
+        <div style="font-size:13.5px">ID confidence: <b>${(r.confidence*100).toFixed(1)}%</b> · Cosine sim: <b>${(r.cosine_sim ?? 1).toFixed(2)}</b></div>
         ${r.flag_reason ? `<div style="font-size:13px;margin-top:4px">${esc(r.flag_reason)}</div>` : ""}
+        ${countSection}
       </div>
       ${specHtml}
-      <div style="margin-top:14px"><label style="margin:0">Class probabilities</label>${bars}</div>
+      ${cntBars ? `<div style="margin-top:14px"><label style="margin:0">Stack count probabilities (1 vs. 2)</label>${cntBars}</div>` : ""}
+      <div style="margin-top:14px"><label style="margin:0">Gasket type probabilities</label>${idBars}</div>
       ${verifyHtml}`;
   } catch(e){
     $("d_out").innerHTML = `<div class="msg bad">${esc(e.message)}</div>`;
   }
 }
-async function verifyDemo(resultId, finalCat){
+async function verifyDemo(resultId, finalCat, finalCnt){
   try {
     await api(`/api/results/${resultId}/verify`, {
       method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({final_category: finalCat})
+      body: JSON.stringify({final_category: finalCat, final_count: finalCnt})
     });
     const box = $("d_verBox");
-    if (box) box.innerHTML = `<span class="pill ok">Verified as ${esc(finalCat)} (saved to database)</span>`;
+    if (box) box.innerHTML = `<span class="pill ok">Verified: ${esc(finalCat)}${finalCnt ? " (x" + finalCnt + ")" : ""}</span>`;
   } catch(e){ alert(e.message); }
 }
 async function demoSnap(){
@@ -384,14 +434,14 @@ async function demoSnap(){
   } catch(e){
     $("d_out").innerHTML = `<div class="msg bad">Phone camera: ${esc(e.message)} &rarr; check the <b>Camera</b> tab.</div>`;
   }
-  b.disabled = false; b.innerHTML = "Identify from phone <kbd>Space</kbd>";
+  b.disabled = false; b.innerHTML = "Identify &amp; Count <kbd>Space</kbd>";
 }
 $("d_btnSnap").onclick = demoSnap;
 $("d_file").onchange = e => { stopDemoLive(); const f = e.target.files[0]; if (f) loadDemoBlob(f, f.name); e.target.value = ""; };
 
 // ---- gasket types
 let specs = [];
-const num = v => v === "" || v == null ? null : +v;
+const num = v => (v === "" ? true : v == null) ? null : +v;
 const mm = v => v == null ? "&ndash;" : v;
 async function loadSpecs(){
   specs = await api("/api/specs");
@@ -400,26 +450,27 @@ async function loadSpecs(){
   let g = "", html = "";
   for (const s of activeSpecs){
     if (s.material !== g){ if (g) html += "</optgroup>"; g = s.material; html += `<optgroup label="${esc(g)}">`; }
-    html += `<option value="${esc(s.category)}">${esc(s.category)} — ${esc(s.part_no || s.description)} · ${s.thickness_mm} mm${s.needs_verify ? " (verify)" : ""}</option>`;
+    const labelTxt = s.part_no ? s.part_no : s.description;
+    html += `<option value="${esc(s.category)}">${esc(s.category)} — ${esc(labelTxt)} · ${s.thickness_mm} mm${s.needs_verify ? " (verify)" : ""}</option>`;
   }
   $("category").innerHTML = html + (g ? "</optgroup>" : "");
   if (cur && activeSpecs.some(s => s.category === cur)) $("category").value = cur;
   showSpec();
   $("specTable").innerHTML = "<tr><th>Code</th><th>Part no.</th><th>Material</th><th>Customer</th><th>Thick.</th><th>Status</th><th>Photos</th></tr>" +
-    specs.map(s => `<tr data-c="${esc(s.category)}" class="${s.active === 0 ? "held" : ""}" style="cursor:pointer"><td><b>${esc(s.category)}</b></td><td>${esc(s.part_no || "")} ${s.needs_verify ? '<span class="pill warn">VERIFY</span>' : ""}</td><td>${esc(s.material)}</td><td>${esc(s.customer || "")}</td><td>${s.thickness_mm}</td><td>${s.active === 0 ? '<span class="pill">ON HOLD</span>' : '<span class="pill ok">Active</span>'}</td><td>${s.n_photos}</td></tr>`).join("");
+    specs.map(s => `<tr data-c="${esc(s.category)}" class="${s.active === 0 ? "held" : ""}" style="cursor:pointer"><td><b>${esc(s.category)}</b></td><td>${esc(s.part_no ?? "")} ${s.needs_verify ? '<span class="pill warn">VERIFY</span>' : ""}</td><td>${esc(s.material)}</td><td>${esc(s.customer ?? "")}</td><td>${s.thickness_mm}</td><td>${s.active === 0 ? '<span class="pill">ON HOLD</span>' : '<span class="pill ok">Active</span>'}</td><td>${s.n_photos}</td></tr>`).join("");
   document.querySelectorAll("#specTable tr[data-c]").forEach(tr => tr.onclick = () => fillSpecForm(specs.find(x => x.category === tr.dataset.c)));
 }
 function fillSpecForm(s){
-  $("s_cat").value = s.category; $("s_pn").value = s.part_no || ""; $("s_mat").value = s.material || "";
-  $("s_cust").value = s.customer || ""; $("s_desc").value = s.description || ""; $("s_th").value = s.thickness_mm ?? "";
+  $("s_cat").value = s.category; $("s_pn").value = s.part_no ?? ""; $("s_mat").value = s.material ?? "";
+  $("s_cust").value = s.customer ?? ""; $("s_desc").value = s.description ?? ""; $("s_th").value = s.thickness_mm ?? "";
   $("s_tol").value = s.thickness_tol_mm ?? ""; $("s_od").value = s.outer_diam_mm ?? ""; $("s_id").value = s.inner_diam_mm ?? "";
-  $("s_q").value = s.reference_qty ?? ""; $("s_notes").value = s.notes || ""; $("s_ver").checked = !!s.needs_verify;
+  $("s_q").value = s.reference_qty ?? ""; $("s_notes").value = s.notes ?? ""; $("s_ver").checked = !!s.needs_verify;
 }
 function showSpec(){
   const s = specs.find(x => x.category === $("category").value);
   $("specCard").innerHTML = !s ? "No active gasket types &mdash; check the Gasket types tab." :
-    `<b>${esc(s.category)}</b> &nbsp;${esc(s.part_no || "")} ${s.needs_verify ? '<span class="pill warn">VERIFY part</span>' : ""}<br>
-     <span class="k">Material</span> ${esc(s.material)} &nbsp;&middot;&nbsp; <span class="k">Customer</span> ${esc(s.customer || "&ndash;")}
+    `<b>${esc(s.category)}</b> &nbsp;${esc(s.part_no ?? "")} ${s.needs_verify ? '<span class="pill warn">VERIFY part</span>' : ""}<br>
+     <span class="k">Material</span> ${esc(s.material)} &nbsp;&middot;&nbsp; <span class="k">Customer</span> ${esc(s.customer ?? "&ndash;")}
      &nbsp;&middot;&nbsp; <span class="k">Thickness</span> ${s.thickness_mm} mm${s.thickness_tol_mm != null ? " &plusmn; " + s.thickness_tol_mm : ""}
      ${s.notes ? `<br><span class="k">Note:</span> ${esc(s.notes)}` : ""}`;
 }
@@ -460,12 +511,12 @@ async function suggestStack(fresh){
   S.saved = []; $("thumbs").innerHTML = ""; $("result").innerHTML = "";
 }
 async function loadProgress(){
-  if (MODE !== "single" || !$("session").value.trim()) return;
+  if (MODE !== "single" ? true : !$("session").value.trim()) return;
   const rows = await api("/api/session_progress?session_id=" + encodeURIComponent($("session").value.trim()));
   const goal = r => r.is_target ? 12 : 8;
   const done = rows.filter(r => r.n >= goal(r)).length;
   $("chips").innerHTML = rows.map(r => `<span class="chip ${r.n >= goal(r) ? "done" : r.n ? "part" : ""} ${r.category === $("category").value ? "sel" : ""}"
-    data-c="${esc(r.category)}" title="${esc(r.part_no || "")} (goal: ${goal(r)})">${esc(r.category)} ${r.n}/${goal(r)}</span>`).join("") +
+    data-c="${esc(r.category)}" title="${esc(r.part_no ?? "")} (goal: ${goal(r)})">${esc(r.category)} ${r.n}/${goal(r)}</span>`).join("") +
     `<span class="hint" style="margin:0 0 0 6px">${done}/${rows.length} done</span>`;
   document.querySelectorAll("#chips .chip").forEach(ch => ch.onclick = () => { $("category").value = ch.dataset.c; onCategory(); });
 }
@@ -478,8 +529,8 @@ $("session").onchange = () => { store.set("gv_session", $("session").value); loa
 // ---- photo handling (Collect tab)
 function updateSave(){ $("btnSave").disabled = !S.blob; $("btnClearRoi").disabled = !S.roi; }
 async function loadBlob(blob, name){
-  S.blob = blob; S.name = name || "photo.jpg"; S.roi = null;
-  S.bmp = await createImageBitmap(blob); S.w = S.bmp.width; S.h = S.bmp.height;
+  S.blob = blob; S.name = name ?? "photo.jpg"; S.roi = null;
+  S.bmp = await createImageBitmap(blob); S.w = D.w = S.bmp.width; S.h = S.bmp.height;
   const L = S.lastRoi;
   if ($("keepRoi").checked && L && L[0] + L[2] <= S.w && L[1] + L[3] <= S.h) S.roi = L.slice();
   const cv = document.createElement("canvas"); cv.id = "cv";
@@ -488,7 +539,7 @@ async function loadBlob(blob, name){
 }
 function redraw(){
   const g = S.cv.getContext("2d"); g.drawImage(S.bmp, 0, 0, S.cv.width, S.cv.height);
-  const r = S.drag || (S.roi && S.roi.map(v => v * S.scale));
+  const r = S.drag ? S.drag : (S.roi ? S.roi.map(v => v * S.scale) : null);
   if (r){ g.lineWidth = 2; g.strokeStyle = "#35e08a"; g.fillStyle = "rgba(53,224,138,.12)";
     g.fillRect(r[0], r[1], r[2], r[3]); g.strokeRect(r[0], r[1], r[2], r[3]); }
 }
@@ -511,7 +562,7 @@ async function camSettings(){ CAM.s = await api("/api/camera/settings");
   $("camBadge").textContent = "camera: " + MODE_TXT[CAM.s.mode];
   $("camInfo").textContent = CAM.s.mode === "demo" ? "Do not label real data in demo mode" : "";
   return CAM.s; }
-async function camError(r){ let d = "HTTP " + r.status; try { d = (await r.json()).detail || d; } catch(e){} return d; }
+async function camError(r){ let d = "HTTP " + r.status; try { const j = await r.json(); if (j && j.detail) d = j.detail; } catch(e){} return d; }
 function stopLive(){ CAM.live = false; $("btnLive").textContent = "Phone live view"; }
 function startLive(){
   stopDemoLive();
@@ -531,7 +582,7 @@ async function phoneSnap(){
   try {
     const r = await fetch("/api/camera/snapshot", {method:"POST"});
     if (!r.ok) throw new Error(await camError(r));
-    const blob = await r.blob(); stopLive(); S.fromDemo = CAM.s && CAM.s.mode === "demo";
+    const blob = await r.blob(); stopLive(); S.fromDemo = Boolean(CAM.s && CAM.s.mode === "demo");
     await loadBlob(blob, "phone.jpg");
     $("result").innerHTML = `<div class="msg ${S.fromDemo ? "bad" : "ok"}">Photo ${S.w}&times;${S.h} px` +
       (S.fromDemo ? " &mdash; DEMO image, saving is blocked." : ". Check the ROI, then Save (Enter).") + "</div>";
@@ -634,8 +685,9 @@ async function loadDataset(){
   $("kpis").innerHTML = `<div class="kpi"><b>${d.totals.stacks}</b><span>physical stacks</span></div>
     <div class="kpi"><b>${d.totals.images}</b><span>photos</span></div>
     <div class="kpi"><b>${d.categories.length}</b><span>gasket types collected</span></div>`;
+  const covRows = d.categories.map(c => `<tr class="${c.role === "hold" ? "held" : ""}"><td><b>${esc(c.category)}</b></td><td>${roleBadge(c.role)}</td><td>${c.mode}</td><td>${c.stacks}</td><td>${c.images}</td><td>${c.sessions}</td><td>${Object.entries(c.splits).map(([k,v])=>`${esc(k)} ${v}`).join(" &middot; ")}</td><td>${Object.entries(c.count_histogram).map(([k,v])=>`${esc(k)}&times;${v}`).join(" &nbsp; ")}</td></tr>`).join("");
   $("covTable").innerHTML = "<tr><th>Type</th><th>Role</th><th>Mode</th><th>Samples/stacks</th><th>Photos</th><th>Sessions</th><th>Split (photos)</th><th>Stack sizes</th></tr>" +
-    (d.categories.map(c => `<tr class="${c.role === "hold" ? "held" : ""}"><td><b>${esc(c.category)}</b></td><td>${roleBadge(c.role)}</td><td>${c.mode}</td><td>${c.stacks}</td><td>${c.images}</td><td>${c.sessions}</td><td>${Object.entries(c.splits).map(([k,v])=>`${esc(k)} ${v}`).join(" &middot; ")}</td><td>${Object.entries(c.count_histogram).map(([k,v])=>`${esc(k)}&times;${v}`).join(" &nbsp; ")}</td></tr>`).join("") || "<tr><td colspan=8>No real data yet.</td></tr>");
+    (covRows ? covRows : "<tr><td colspan=8>No real data yet.</td></tr>");
   $("warnings").innerHTML = d.warnings.map(w => `<div class="msg warn">${esc(w)}</div>`).join("");
 }
 
